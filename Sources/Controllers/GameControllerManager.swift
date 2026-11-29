@@ -52,7 +52,7 @@ final class GameControllerManager: ObservableObject {
         }
         isSearching = true
 
-        if let controller = GCController.controllers().first {
+        if let controller = GCController.controllers().first(where: { $0.extendedGamepad != nil }) {
             handleControllerConnected(controller)
         }
     }
@@ -62,15 +62,14 @@ final class GameControllerManager: ObservableObject {
         stopInputPolling()
     }
 
-    private func handleControllerConnected(_ controller: GCController) {
+    func handleControllerConnected(_ controller: GCController) {
+        guard controller.extendedGamepad != nil else { return }
         if connectedController !== controller { inputHandler.resetInputState() }
         connectedController = controller
         appState.isControllerConnected = true
         appState.controllerName = controller.vendorName
 
-        if controller.extendedGamepad != nil {
-            startInputPolling()
-        }
+        startInputPolling()
     }
 
     private func handleControllerDisconnected(_ controller: GCController) {

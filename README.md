@@ -46,7 +46,7 @@ The Cursor section’s Deadzone slider controls the left stick immediately and p
 ## Requirements
 
 - macOS 13.0 (Ventura) or later
-- A supported game controller (Xbox, PlayStation, or similar HID controller)
+- A game controller exposed through macOS's extended gamepad profile, such as a supported Xbox or PlayStation controller. Other profiles are ignored and leave the active controller selected.
 - **Accessibility permission** — Required for cursor simulation (the app will prompt you on first launch)
 
 ## Building from Source
@@ -88,7 +88,7 @@ xcodebuild -project ControllerMouse.xcodeproj -scheme ControllerMouse \
 The mapping tests capture generated events rather than posting them to the desktop.
 They cover tab shortcut press/release balance, held-button suppression, disabled
 D-pad input, remapped scroll axes and drag release after a mapping change. Lifecycle
-checks cover inactive toggles, held-input suppression, cleanup and device reset. CI runs
+checks cover inactive toggles, held-input suppression, cleanup, device reset and unsupported profiles leaving the active controller selected. CI runs
 these checks and builds the app. Drag-motion checks capture the left/right event types, Quartz coordinates, shared ownership, release, disable and reset behavior without posting desktop input. Deadzone tests exercise live settings propagation, relaunch persistence and legacy migration in an isolated preferences suite. Physical gamepad polling, Accessibility permissions
 and focused-app shortcut behavior still require device testing.
 
