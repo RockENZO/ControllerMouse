@@ -1,5 +1,12 @@
 import Foundation
 import CoreGraphics
+import GameController
+
+private final class SupportedControllerFixture: GCController {
+    private let profile = GCExtendedGamepad()
+
+    override var extendedGamepad: GCExtendedGamepad? { profile }
+}
 
 @main
 struct ControllerMappingTests {
@@ -16,6 +23,23 @@ struct ControllerMappingTests {
             keyboardSimulator: keyboard
         )
         handler.isActive = true
+        do {
+            let selectionState = AppState(defaults: defaults)
+            let manager = GameControllerManager(inputHandler: handler, appState: selectionState)
+            defer { manager.stopDiscovery() }
+            let unsupported = GCController()
+            let supported = SupportedControllerFixture()
+            precondition(unsupported.extendedGamepad == nil)
+            manager.handleControllerConnected(unsupported)
+            precondition(manager.connectedController == nil && !selectionState.isControllerConnected,
+                         "An unsupported profile cannot provide cursor input")
+            manager.handleControllerConnected(supported)
+            precondition(manager.connectedController === supported && selectionState.isControllerConnected)
+            manager.handleControllerConnected(unsupported)
+            precondition(manager.connectedController === supported && selectionState.isControllerConnected,
+                         "An unsupported connection must not replace a working controller")
+        }
+
         func dpad(_ left: Bool = false, _ right: Bool = false) {
             handler.processDPad(up: false, down: false, left: left, right: right)
         }

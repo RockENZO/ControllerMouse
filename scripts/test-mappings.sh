@@ -7,5 +7,5 @@ swiftc -module-cache-path "$test_dir/module-cache" -o "$test_dir/mapping-tests" 
   Sources/Configuration/ButtonMapping.swift Sources/App/AppState.swift \
   Sources/Mouse/MouseController.swift Sources/Mouse/ClickDragHandler.swift \
   Sources/Mouse/KeyboardSimulator.swift Sources/Controllers/ControllerInputHandler.swift \
-  Tests/ControllerMappingTests.swift
+  Sources/Controllers/GameControllerManager.swift Tests/ControllerMappingTests.swift
 "$test_dir/mapping-tests"
