@@ -38,6 +38,27 @@ struct ControllerMappingTests {
             manager.handleControllerConnected(unsupported)
             precondition(manager.connectedController === supported && selectionState.isControllerConnected,
                          "An unsupported connection must not replace a working controller")
+
+            let backup = SupportedControllerFixture()
+            let spare = SupportedControllerFixture()
+            handler.processButton(pressed: true, action: .leftDrag, buttonId: "testHandoff")
+            manager.handleControllerConnected(backup)
+            manager.handleControllerConnected(spare)
+            manager.handleControllerConnected(spare)
+            precondition(manager.connectedController === supported,
+                         "A new connection must not replace a working controller")
+            precondition(events.map { $0.type } == [.leftMouseDown],
+                         "A standby connection must not release active input")
+            manager.handleControllerDisconnected(backup)
+            precondition(manager.connectedController === supported)
+            manager.handleControllerDisconnected(supported)
+            precondition(manager.connectedController === spare && selectionState.isControllerConnected,
+                         "The remaining supported controller must take over")
+            precondition(events.map { $0.type } == [.leftMouseDown, .leftMouseUp],
+                         "Handoff must release the previous controller's drag")
+            manager.handleControllerDisconnected(spare)
+            precondition(manager.connectedController == nil && !selectionState.isControllerConnected)
+            events.removeAll()
         }
 
         func dpad(_ left: Bool = false, _ right: Bool = false) {

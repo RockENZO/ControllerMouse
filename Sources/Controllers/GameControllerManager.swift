@@ -13,6 +13,7 @@ final class GameControllerManager: ObservableObject {
     private let appState: AppState
     private var displayLink: CVDisplayLink?
     private var isRunning = false
+    private var supportedControllers: [GCController] = []
 
     init(inputHandler: ControllerInputHandler, appState: AppState) {
         self.inputHandler = inputHandler
@@ -52,7 +53,7 @@ final class GameControllerManager: ObservableObject {
         }
         isSearching = true
 
-        if let controller = GCController.controllers().first(where: { $0.extendedGamepad != nil }) {
+        for controller in GCController.controllers() {
             handleControllerConnected(controller)
         }
     }
@@ -63,21 +64,33 @@ final class GameControllerManager: ObservableObject {
     }
 
     func handleControllerConnected(_ controller: GCController) {
-        guard controller.extendedGamepad != nil else { return }
-        if connectedController !== controller { inputHandler.resetInputState() }
-        connectedController = controller
-        appState.isControllerConnected = true
-        appState.controllerName = controller.vendorName
+        guard controller.extendedGamepad != nil,
+              !supportedControllers.contains(where: { $0 === controller }) else { return }
+        supportedControllers.append(controller)
 
-        startInputPolling()
+        if connectedController == nil {
+            selectController(controller)
+        }
     }
 
-    private func handleControllerDisconnected(_ controller: GCController) {
-        if connectedController == controller {
-            connectedController = nil
-            appState.isControllerConnected = false
-            appState.controllerName = nil
+    func handleControllerDisconnected(_ controller: GCController) {
+        supportedControllers.removeAll { $0 === controller }
+        guard connectedController === controller else { return }
+        selectController(supportedControllers.first)
+    }
+
+    private func selectController(_ controller: GCController?) {
+        if controller == nil {
             stopInputPolling()
+        } else {
+            inputHandler.resetInputState()
+        }
+        connectedController = controller
+        appState.isControllerConnected = controller != nil
+        appState.controllerName = controller?.vendorName
+
+        if controller != nil {
+            startInputPolling()
         }
     }
 
