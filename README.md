@@ -42,7 +42,7 @@ starts with fresh button-edge state. Connecting another supported controller
 leaves the active one in control. If the active controller disconnects, the app
 releases its held inputs and switches to the first remaining supported controller.
 Ordinary held inputs do not replay when
-control is reenabled. While a mapped drag is held, stick movement sends matching left/right mouse-drag events at the constrained cursor position; moving the pointer alone does not notify the focused application of a drag. Shared mappings keep the drag active until the last owner releases it. Clicks mapped to the same mouse button are ignored during the drag, including a double-click during a left drag.
+control is reenabled. Warping the pointer alone posts no mouse event, so each stick movement is followed by one at the constrained cursor position: matching left/right mouse-drag events while a mapped drag is held, otherwise a mouse-moved event so hover states and tooltips follow the controller cursor. Shared mappings keep the drag active until the last owner releases it. Clicks mapped to the same mouse button are ignored during the drag, including a double-click during a left drag.
 
 The Cursor section’s Deadzone slider controls the left stick immediately and persists across relaunches. The right stick has its own deadzone in Edit Button Mapping; changing the left threshold does not change it. Settings saved by older versions are migrated automatically. Cursor speed, sensitivity and button mappings are also configurable. Actual controller/device behavior has not been revalidated as part of this documentation update.
 
@@ -93,7 +93,7 @@ They cover tab shortcut press/release balance, held-button suppression, disabled
 D-pad input, remapped scroll axes and drag release after a mapping change. Lifecycle
 checks cover inactive toggles, held-input suppression, cleanup, controller handoff
 and unsupported profiles leaving the active controller selected. CI runs
-these checks and builds the app. Drag-motion checks capture the left/right event types, Quartz coordinates, shared ownership, release, disable and reset behavior without posting desktop input. Deadzone tests exercise live settings propagation, relaunch persistence and legacy migration in an isolated preferences suite. Physical gamepad polling, Accessibility permissions
+these checks and builds the app. Motion checks capture the mouse-moved and left/right drag event types, Quartz coordinates, shared ownership, release, disable and reset behavior without posting desktop input. Deadzone tests exercise live settings propagation, relaunch persistence and legacy migration in an isolated preferences suite. Physical gamepad polling, Accessibility permissions
 and focused-app shortcut behavior still require device testing.
 
 ## Project Structure

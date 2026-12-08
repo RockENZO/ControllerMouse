@@ -272,6 +272,17 @@ struct ControllerMappingTests {
         mouse.stop()
         sticks.processStickFrame(leftX: 1, leftY: 0, rightX: 0, rightY: 0, timestamp: 5)
         precondition(warps.count == 2, "Resume must not jump across a stale interval")
+        // Without a held drag, each warp must still reach apps as a mouse-moved event,
+        // so hover states and tooltips follow the controller cursor.
+        events.removeAll()
+        let hoverWarps = warps.count
+        sticks.processStickFrame(leftX: 1, leftY: 0, rightX: 0, rightY: 0, timestamp: 6)
+        sticks.processStickFrame(leftX: 1, leftY: 0, rightX: 0, rightY: 0, timestamp: 6.01)
+        precondition(warps.count == hoverWarps + 1 && events.map { $0.type } == [.mouseMoved],
+                     "A warp without a drag must post one mouse-moved event")
+        precondition(events[0].location == cursor, "Mouse-moved event must use the constrained Quartz cursor position")
+        sticks.processStickFrame(leftX: 0, leftY: 0, rightX: 0, rightY: 0, timestamp: 6.02)
+        precondition(events.count == 1, "A stationary stick must not post movement")
         // Cursor movement must reach focused apps as drag events, not only a warp.
         for (action, down, dragged, up, button) in [
             (ControllerAction.leftDrag, CGEventType.leftMouseDown, CGEventType.leftMouseDragged,
@@ -294,7 +305,9 @@ struct ControllerMappingTests {
             precondition(events.map { $0.type } == [down, dragged, dragged], "Remaining drag owner must keep receiving movement")
             sticks.processButton(pressed: false, action: .none, buttonId: "second")
             sticks.processStickFrame(leftX: 1, leftY: 0, rightX: 0, rightY: 0, timestamp: 10.03)
-            precondition(events.map { $0.type } == [down, dragged, dragged, up], "Released drag must stop producing drag movement")
+            precondition(events.map { $0.type } == [down, dragged, dragged, up, .mouseMoved],
+                         "Released drag must fall back to plain movement events")
+            precondition(events.last!.location == cursor, "Movement event must use the constrained Quartz cursor position")
             sticks.processButton(pressed: true, action: action, buttonId: "first")
             sticks.isActive = false
             let releasedCount = events.count

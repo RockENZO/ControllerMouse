@@ -89,7 +89,7 @@ final class ControllerInputHandler: ObservableObject {
         let magnitude = hypot(dx, dy)
         if magnitude > 1 { dx /= magnitude; dy /= magnitude }
         if let point = mouseController.updateCursorPosition(dx: dx, dy: dy, timestamp: timestamp) {
-            clickDragHandler.handleDragMovement(at: point)
+            clickDragHandler.handleCursorMovement(at: point)
         }
     }
 
