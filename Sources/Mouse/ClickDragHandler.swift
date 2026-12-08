@@ -62,14 +62,20 @@ final class ClickDragHandler {
         }
     }
 
-    // Warping the cursor does not post mouse events. A held controller drag
-    // also needs movement events at the same constrained Quartz position.
-    func handleDragMovement(at point: CGPoint) {
+    // Warping the cursor does not post mouse events, so apps would not see the
+    // pointer move: hover states, tooltips, menu highlighting and Dock
+    // magnification stayed put. Every warp is followed by a movement event at the
+    // same constrained Quartz position: a drag event for each held drag button,
+    // otherwise a plain mouse-moved event.
+    func handleCursorMovement(at point: CGPoint) {
         if isLeftDragging {
             postMouseEvent(at: point, type: .leftMouseDragged, button: .left)
         }
         if isRightDragging {
             postMouseEvent(at: point, type: .rightMouseDragged, button: .right)
+        }
+        if !isLeftDragging && !isRightDragging {
+            postMouseEvent(at: point, type: .mouseMoved, button: .left)
         }
     }
 
